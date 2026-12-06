@@ -56,13 +56,18 @@ for col in ["commissioning_year", "capacity_mw", "estimated_generation_gwh"]:
     df[col] = pd.to_numeric(df[col], errors="coerce")
 
 # Filtros
+
+# Filtros
 st.sidebar.header("Filtros")
+
+# 1. Filtro por país
 paises = sorted(df["country"].dropna().unique().tolist())
 seleccion_paises = st.sidebar.multiselect(
     "Países",
     options=paises,
     default=[]
 )
+
 if seleccion_paises:
     datos = df[df["country"].isin(seleccion_paises)].copy()
     st.sidebar.caption(f"Mostrando {len(seleccion_paises)} país(es).")
@@ -70,14 +75,43 @@ else:
     datos = df.copy()
     st.sidebar.caption("Mostrando todos los países.")
 
+# 2. Filtro por combustible
 combustibles = sorted(datos["fuel1"].dropna().unique().tolist())
 seleccion_combustibles = st.sidebar.multiselect(
     "Combustibles principales",
     options=combustibles,
     default=[]
 )
+
 if seleccion_combustibles:
     datos = datos[datos["fuel1"].isin(seleccion_combustibles)].copy()
+
+# 3. Filtro numérico por capacidad instalada
+st.sidebar.subheader("Capacidad instalada (MW)")
+
+capacidad_min = float(df["capacity_mw"].min())
+capacidad_max = float(df["capacity_mw"].max())
+
+rango_capacidad = st.sidebar.slider(
+    "Selecciona el rango de capacidad:",
+    min_value=capacidad_min,
+    max_value=capacidad_max,
+    value=(capacidad_min, capacidad_max),
+    step=1.0,
+    format="%.0f MW"
+)
+
+datos = datos[
+    datos["capacity_mw"].between(
+        rango_capacidad[0],
+        rango_capacidad[1]
+    )
+].copy()
+
+st.sidebar.caption(
+    f"Rango seleccionado: {rango_capacidad[0]:,.0f} - "
+    f"{rango_capacidad[1]:,.0f} MW"
+)
 
 if datos.empty:
     st.warning("No hay registros para los filtros seleccionados.")
