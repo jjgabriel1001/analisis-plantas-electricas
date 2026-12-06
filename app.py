@@ -118,13 +118,31 @@ if datos.empty:
     st.stop()
 
 # Indicadores generales
+
+# Indicadores generales
+st.subheader("Indicadores de las plantas eléctricas")
+
 c1, c2, c3 = st.columns(3)
-c1.metric("Plantas eléctricas", f"{len(datos):,}")
-c2.metric("Países representados", f"{datos['country'].nunique():,}")
-c3.metric(
-    "Capacidad instalada total",
-    f"{datos['capacity_mw'].sum(skipna=True):,.0f} MW"
+
+media_capacidad = datos["capacity_mw"].mean()
+desviacion_capacidad = datos["capacity_mw"].std()
+total_registros = len(datos)
+
+c1.metric(
+    "Media de capacidad instalada",
+    f"{media_capacidad:,.2f} MW"
 )
+
+c2.metric(
+    "Desviación estándar",
+    f"{desviacion_capacidad:,.2f} MW"
+)
+
+c3.metric(
+    "Cantidad de plantas",
+    f"{total_registros:,}"
+)
+
 
 st.divider()
 
